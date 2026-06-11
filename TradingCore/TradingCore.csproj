@@ -1,0 +1,9 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <Version>1.0.0</Version>
+    <HarmonySource>NuGet</HarmonySource>
+    <UseBannerlordCore>false</UseBannerlordCore>
+    <BannerlordGameReferences>TaleWorlds.Core;TaleWorlds.Core.ViewModelCollection;TaleWorlds.CampaignSystem;TaleWorlds.CampaignSystem.ViewModelCollection;TaleWorlds.Library;TaleWorlds.MountAndBlade;TaleWorlds.InputSystem;TaleWorlds.ObjectSystem;TaleWorlds.Localization</BannerlordGameReferences>
+  </PropertyGroup>
+  <Import Project="$(BannerlordBuildProps)" />
+</Project>
