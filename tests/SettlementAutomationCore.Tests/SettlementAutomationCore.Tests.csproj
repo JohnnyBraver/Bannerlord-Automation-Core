@@ -1,6 +1,7 @@
 <Project Sdk="Microsoft.NET.Sdk">
   <Import Project="$(BannerlordBuildProps)" />
   <ItemGroup>
+    <EmbeddedResource Include="Fixtures\village-market-quotes.json" />
     <ProjectReference Include="..\..\SettlementAutomationCore\SettlementAutomationCore.csproj" AdditionalProperties="SkipBannerlordModuleCopy=true" />
   </ItemGroup>
 </Project>
