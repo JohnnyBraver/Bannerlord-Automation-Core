@@ -2,6 +2,8 @@
 
 Shared Bannerlord automation engine for gated phases, protected execution, reservations, and reports.
 
+See the [provider guide](DEVELOPER.md), [request reference](docs/automation-requests.md) and [development backlog](docs/backlog.md).
+
 ## Build and test
 
 Clone this repository as **Bannerlord-Automation-Core** directly inside
