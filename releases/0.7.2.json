@@ -1,0 +1,18 @@
+{
+  "schemaVersion": 1,
+  "id": "SettlementAutomationCore",
+  "version": "0.7.2",
+  "tag": "SettlementAutomationCore-v0.7.2",
+  "commit": "a0270fef82690e53bc2878c316ad5c739eecbcb8",
+  "environmentCommit": "5553e12882929f4ce20f0ed6b49f055545121730",
+  "dotnetSdk": "8.0.403",
+  "nativeVersion": "v1.5.7",
+  "configuration": "Release",
+  "dependencyMode": "Development",
+  "dependencies": [],
+  "package": {
+    "name": "SettlementAutomationCore-0.7.2.zip",
+    "sha256": "C3ED62F2F48988D435DA035970D4D7531B82D545346681AFC40880979E8BED53"
+  },
+  "metadataSha256": "0207B193124C2AAE94BD66812984306105CB8A1EED8B7F21FE19BB8723231014"
+}
