@@ -5,7 +5,10 @@ using System.Linq;
 using SettlementAutomationCore;
 using SettlementAutomationCore.Helpers;
 using SettlementAutomationCore.Transactions;
+using TaleWorlds.CampaignSystem.GameComponents;
 using TaleWorlds.CampaignSystem.Inventory;
+using TaleWorlds.CampaignSystem.Roster;
+using TaleWorlds.CampaignSystem.Settlements;
 using TaleWorlds.Core;
 using Xunit;
 
@@ -13,6 +16,97 @@ namespace SettlementAutomationCore.Tests
 {
     public class RequestPolicyTests
     {
+        [Fact]
+        public void SimulatedTownMarket_RepricesStockWithoutMutatingTheLiveMarket()
+        {
+            var category = new ItemCategory { StringId = "grape" };
+            category.InitializeObject(isTradeGood: true);
+            var grapes = Item("grape");
+            typeof(ItemObject).GetProperty(nameof(ItemObject.ItemCategory))!.SetValue(grapes, category);
+            typeof(ItemObject).GetProperty(nameof(ItemObject.Value))!.SetValue(grapes, 30);
+            var element = new EquipmentElement(grapes);
+            var inventory = new ItemRoster();
+            inventory.AddToCounts(element, 1);
+
+            var live = new TownMarketData(null!);
+            live.SetSupplyDemand(category, 18, 24);
+            live.AddNumberInStore(category, 1, grapes.Value);
+            var simulated = new SimulatedTownMarketData(live);
+            var clonedInventory = new ItemRoster(inventory);
+            clonedInventory.RosterUpdatedEvent += simulated.OnRosterUpdated;
+
+            clonedInventory.AddToCounts(element, 123);
+
+            var pricedStock = simulated.GetCategoryData(category);
+            Assert.Equal(124, pricedStock.InStore);
+            Assert.Equal(3720, pricedStock.InStoreValue);
+            Assert.Equal(18f, pricedStock.Supply);
+            Assert.Equal(24f, pricedStock.Demand);
+            Assert.Equal(30, live.GetCategoryData(category).InStoreValue);
+            Assert.Equal(1, inventory[0].Amount);
+
+            var priceModel = new DefaultTradeItemPriceFactorModel();
+            var openingStock = live.GetCategoryData(category);
+            float openingFactor = priceModel.GetBasePriceFactor(category, openingStock.InStoreValue,
+                openingStock.Supply, openingStock.Demand, true, grapes.Value);
+            float simulatedFactor = priceModel.GetBasePriceFactor(category, pricedStock.InStoreValue,
+                pricedStock.Supply, pricedStock.Demand, true, grapes.Value);
+            Assert.True(simulatedFactor < openingFactor);
+
+            var preview = SimulatedTownMarketData.PreviewTransfer(simulated, element, -1);
+            Assert.NotNull(preview);
+            Assert.Equal(123, preview!.GetCategoryData(category).InStore);
+            Assert.Equal(124, simulated.GetCategoryData(category).InStore);
+            Assert.Equal(1, live.GetCategoryData(category).InStore);
+
+            clonedInventory.AddToCounts(element, -123);
+            Assert.Equal(30, simulated.GetCategoryData(category).InStoreValue);
+        }
+
+        [Fact]
+        public void AutomationPhasePolicy_RecruitmentRestrictionDoesNotCloseTownMarketOrTavern()
+        {
+            var policy = SubModule.AutomationPhasePolicy.ForFacts(
+                isTown: true, isVillage: false, isCastle: false, isHostile: false,
+                isSameFaction: false, isOwnedByPlayerClan: false, isRaidedOrUnderRaid: false,
+                recruitmentAvailable: false);
+
+            Assert.False(policy.Recruitment);
+            Assert.True(policy.Tavern);
+            Assert.True(policy.FreeTrade);
+        }
+
+        [Fact]
+        public void SellableFood_UsesOneTotalReserveIncludingVarietyAndLocks()
+        {
+            ItemRosterElement Stack(string id, int quantity, bool isFood)
+            {
+                var item = Item(id);
+                typeof(ItemObject).GetProperty(nameof(ItemObject.IsFood))!.SetValue(item, isFood);
+                return new ItemRosterElement(new EquipmentElement(item), quantity);
+            }
+
+            var stock = new[]
+            {
+                Stack("grain", 320, true),
+                Stack("olives", 76, true),
+                Stack("fish", 12, true),
+                Stack("tools", 30, false)
+            };
+            var requests = new[]
+            {
+                AutomationRequest.ForInventoryTarget("PartyManager", RequestType.ItemCategory, "Food", 11, RequestProfile.Critical),
+                AutomationRequest.ForInventoryTarget("PartyManager", RequestType.ItemCategory, "Food", 108, RequestProfile.Opportunistic),
+                AutomationRequest.ForInventoryTarget("PartyManager", RequestType.SpecificItem, "olives", 12, RequestProfile.Essential)
+            };
+
+            var sellable = SubModule.BuildSellableItems(stock, requests, Array.Empty<ItemReservation>(), new[] { "fish" });
+
+            Assert.Equal(new[] { 236, 64, 0, 30 }, sellable.Select(stack => stack.AvailableQuantity).ToArray());
+            Assert.Equal(108, stock.Where(stack => stack.EquipmentElement.Item.IsFood).Sum(stack => stack.Amount)
+                - sellable.Where(stack => stack.EquipmentElement.Item.IsFood).Sum(stack => stack.AvailableQuantity));
+        }
+
         [Fact]
         public void PenCannocStagedExchangeRequiresOnlyTheNetSpend()
         {
@@ -489,6 +583,7 @@ namespace SettlementAutomationCore.Tests
         [InlineData(false, true, true, true, true)]
         [InlineData(false, true, false, true, false)]
         [InlineData(false, false, true, false, true)]
+        [InlineData(false, false, false, false, false)]
         public void AutomationPhasePolicy_VillageRequiresPeaceAndAvailableAction(
             bool hostile, bool tradeAvailable, bool recruitAvailable, bool expectTrade, bool expectRecruitment)
         {
@@ -503,6 +598,11 @@ namespace SettlementAutomationCore.Tests
                 marketTradeAvailable: tradeAvailable,
                 recruitmentAvailable: recruitAvailable);
 
+            Assert.Equal(expectTrade || expectRecruitment, policy.CanRunAny);
+            Assert.Equal(expectTrade, policy.Preparation);
+            Assert.Equal(expectTrade, policy.Requests);
+            Assert.Equal(expectTrade, policy.PreSell);
+            Assert.Equal(expectTrade, policy.SettlementCleanup);
             Assert.Equal(expectTrade, policy.FreeTrade);
             Assert.Equal(expectTrade, policy.PriorityNeeds);
             Assert.Equal(expectRecruitment, policy.Recruitment);
