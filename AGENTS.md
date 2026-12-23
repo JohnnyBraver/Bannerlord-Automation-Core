@@ -1,4 +1,4 @@
-# Settlement Automation Core
+# Bannerlord Automation Core
 
 Keep the module ID, namespace and assembly name consistent. Run the build and
 test commands in README.md before preparing a release. Keep game files,

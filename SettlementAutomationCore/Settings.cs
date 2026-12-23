@@ -87,7 +87,7 @@ namespace SettlementAutomationCore
     public class Settings : AttributeGlobalSettings<Settings>
     {
         public override string Id => "SettlementAutomationCore_v0_5";
-        public override string DisplayName => "Settlement Automation Core";
+        public override string DisplayName => "Bannerlord Automation Core";
         public override string FolderName => "SettlementAutomationCore";
         public override string FormatType => "json";
 

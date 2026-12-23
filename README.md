@@ -1,6 +1,6 @@
-# Settlement Automation Core
+# Bannerlord Automation Core
 
-Shared settlement automation core for gated phases, protected execution, reservations, and reports.
+Shared Bannerlord automation engine for gated phases, protected execution, reservations, and reports.
 
 ## Build and test
 
@@ -31,8 +31,7 @@ page is [DESCRIPTION.bbcode](DESCRIPTION.bbcode) and its summary is in
 Use the environment release guide for creating an inventory and a draft.
 
 The fixed tag **migration/environment-v1** marks adoption of the shared
-environment's v1 workflow. The tag annotation records the environment
-commit at migration. The workflow's v1 tag can advance independently.
+environment's v1 workflow. The workflow's v1 tag can advance independently.
 The parent commit is the reconstructed main snapshot.
 [Commit mappings](history/commits.tsv) and [branch and tag mappings](history/refs.tsv)
 record the split from Bannerlord-Automation-Mods before that transition.

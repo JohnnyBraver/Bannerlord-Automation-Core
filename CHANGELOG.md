@@ -1,4 +1,11 @@
-# Changelog - Settlement Automation Core
+# Changelog - Bannerlord Automation Core
+
+## [v0.7.2] - 2026-12-23
+
+- Settlement Automation Core is now **Bannerlord Automation Core** in the launcher and Mod Configuration Menu. Update the existing `SettlementAutomationCore` folder. Keep only one copy installed.
+- Existing providers and settings keep their identifiers. No gameplay changes are intended.
+- Native and SandBoxCore remain required without fixed version pins. Mod Configuration Menu 5.11.4 or newer is still required.
+- This first standalone package from the shared build environment is available on GitHub only.
 
 ## [v0.7.1] - 2026-12-20
 
